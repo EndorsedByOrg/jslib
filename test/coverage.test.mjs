@@ -15,6 +15,7 @@ const CALLS = {
   listElections: (c, q) => c.elections.list(q),
   search: (c, q) => c.search(q),
   getCoverage: (c, q) => c.coverage.list(q),
+  listFieldCoverage: (c, q) => c.coverage.fields(q),
   listContests: (c, q) => c.contests.list(q),
   getContest: (c, q) => c.contests.get(4410, q),
   lookupBallot: (c, q) => c.ballot.lookup({ address: '1 Dr Carlton B Goodlett Pl, San Francisco, CA 94102' }, { fields: q.fields }),
@@ -72,9 +73,10 @@ before(async () => {
 });
 after(() => new Promise((r) => server.close(r)));
 
-const operations = Object.entries(spec.paths).flatMap(([path, ops]) =>
-  Object.entries(ops).map(([method, op]) => ({ path, method: method.toUpperCase(), op })),
-);
+// The Atom and RSS change feeds are for feed readers; client.changes.list reads the same changes.
+const operations = Object.entries(spec.paths)
+  .filter(([path]) => !/\.(atom|rss)$/.test(path))
+  .flatMap(([path, ops]) => Object.entries(ops).map(([method, op]) => ({ path, method: method.toUpperCase(), op })));
 
 test('the spec copy has the operations we expect', () => {
   assert.deepEqual(operations.map((o) => o.op.operationId).sort(), Object.keys(CALLS).sort());

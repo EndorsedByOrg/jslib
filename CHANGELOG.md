@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.19.0
+
+For BallotData API 1.29.0.
+
+- `client.coverage.fields({ records, by, partial })` (`GET /v1/coverage/fields`): how often each field is filled,
+  overall and by election year, level, state, party, source and endorser category, so you can tell when a field
+  covers only part of the data. New types `FieldCoverage`, `CoverageCount`, `CoverageDimension`, `CoverageRecord`
+  and `FieldCoverageParams`.
+
 ## 2.18.2
 
 - `CsvPath` includes `/v1/committee-contributions` and `/v1/results`, which answer `format=csv`, so

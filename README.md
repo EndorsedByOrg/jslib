@@ -90,6 +90,7 @@ Every method also takes a last argument of per-request options: `{ signal, timeo
 | --- | --- | --- |
 | `client.states.list()` | `GET /v1/states` | `State[]` |
 | `client.coverage.list({ upcoming })` | `GET /v1/coverage` | `Coverage[]` |
+| `client.coverage.fields({ records, by, partial })` | `GET /v1/coverage/fields` | `FieldCoverage[]`: how often each field is filled, by year, level, state, party and source |
 | `client.elections.list(params)` | `GET /v1/elections` | pages of `ElectionSummary` |
 | `client.search(params)` | `GET /v1/search` | `SearchMatch[]`, best first |
 | `client.elections.export(slug, { format, lang })` | `GET /v1/elections/{slug}/export` | `ElectionExport`, or CSV text with `format: 'csv'` |
