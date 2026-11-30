@@ -1,5 +1,5 @@
 import type { RequestOptions } from '../core.js';
-import type { Coverage, CoverageParams, EndorserCategory, LangParams, State } from '../types.js';
+import type { Coverage, CoverageParams, EndorserCategory, FieldCoverage, FieldCoverageParams, LangParams, State } from '../types.js';
 import { Resource } from './resource.js';
 
 /** `GET /v1/states`: states, D.C. and territories, with their codes. */
@@ -18,7 +18,7 @@ export class StatesResource extends Resource {
   }
 }
 
-/** `GET /v1/coverage`: what the API has for each state. */
+/** `GET /v1/coverage`: what the API has for each state, and `GET /v1/coverage/fields`: how often each field is filled. */
 export class CoverageResource extends Resource {
   /**
    * One row per state: elections, contests, measures, endorsers and
@@ -32,6 +32,24 @@ export class CoverageResource extends Resource {
    */
   async list(params: CoverageParams = {}, options?: RequestOptions): Promise<Coverage[]> {
     const res = await this.transport.request<{ data: Coverage[] }>({ method: 'GET', path: '/v1/coverage', query: { ...params }, options });
+    return res.data;
+  }
+
+  /**
+   * How often each field is filled, overall and by election year, level of
+   * government, state, party, source and endorser category, so you can tell
+   * when a field covers only part of the data. Measured daily.
+   *
+   * @param params.records Only fields of these data dictionaries (`contest`, `endorsement`…).
+   * @param params.by Only these breakdowns: year, level, state, party, source, category.
+   * @param params.partial true for only fields filled for under 90% of records or missing for some year, level, state or party.
+   * @example
+   * for (const f of await client.coverage.fields({ records: ['contest'], partial: true })) {
+   *   console.log(f.field, f.share, f.by.year);
+   * }
+   */
+  async fields(params: FieldCoverageParams = {}, options?: RequestOptions): Promise<FieldCoverage[]> {
+    const res = await this.transport.request<{ data: FieldCoverage[] }>({ method: 'GET', path: '/v1/coverage/fields', query: { ...params }, options });
     return res.data;
   }
 }

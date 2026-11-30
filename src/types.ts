@@ -2295,9 +2295,62 @@ export interface SearchMatch {
 }
 
 /** Parameters for {@link CoverageResource.list}. */
+/** A breakdown of field coverage (GET /v1/coverage/fields). */
+export type CoverageDimension = 'year' | 'level' | 'state' | 'party' | 'source' | 'category';
+
+/** The data dictionaries with field coverage. */
+export type CoverageRecord =
+  | 'election' | 'contest' | 'district' | 'district-partisanship' | 'district-demographics' | 'result' | 'turnout'
+  | 'choice' | 'candidate' | 'candidate-background' | 'ideology-score' | 'issue-position'
+  | 'endorsement' | 'endorser' | 'endorser-facts' | 'officeholder';
+
+/** Coverage of one field for one value of a breakdown. */
+export interface CoverageCount {
+  /** A year, level, state code, party group, source or endorser category. */
+  value: string;
+  /** Records (or list entries) with this value that have the field's parent. */
+  records: number;
+  /** Of those, how many hold a value in the field. */
+  filled: number;
+  /** filled ÷ records, 0 to 1. */
+  share: number;
+}
+
+/**
+ * How often one field is filled, overall and by election year, level, state,
+ * party, source and endorser category (`GET /v1/coverage/fields`).
+ */
+export interface FieldCoverage {
+  /** The data dictionary the field is in. */
+  dictionary: CoverageRecord;
+  /** The field's path in that dictionary: `details.all_mail`, `other_candidates[].name`. */
+  field: string;
+  /** The kind of record measured: election, contest, choice, candidate, endorsement, endorser or officeholder. */
+  source: string;
+  /** What is counted, in words: contests, ballot choices… */
+  unit: string;
+  records: number;
+  filled: number;
+  share: number;
+  /** Filled for under 90% of records, or not at all for some year, level, state or party. */
+  partial: boolean;
+  by: Partial<Record<CoverageDimension, CoverageCount[]>>;
+  measured_at: string;
+}
+
 export interface CoverageParams extends FieldsParams {
   /** Count only upcoming elections. Default true. */
   upcoming?: boolean;
+}
+
+/** Parameters for {@link CoverageResource.fields}. */
+export interface FieldCoverageParams extends FieldsParams {
+  /** Only fields of these data dictionaries. All of them by default. */
+  records?: ListParam<CoverageRecord>;
+  /** Only these breakdowns in `by`. All that apply by default. */
+  by?: ListParam<CoverageDimension>;
+  /** true: only partial fields; false: only the others. */
+  partial?: boolean;
 }
 
 /** The order of `client.contests.list()`: `id` (by contest id, the default) or `newest` (newest election first, then by contest id). */
